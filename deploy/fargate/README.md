@@ -1,6 +1,6 @@
 # k8s-go on Fargate
 
-One ECS Fargate service for `ghcr.io/yinebebt/k8s-go:v0.2`, defined with Pulumi in Go.
+One ECS Fargate service for `ghcr.io/yinebebt/k8s-go:v0.2`, defined with Pulumi in Go. Walk-through and first run: [A Go Service on ECS Fargate with Pulumi](https://yinebebt.com/post/pulumi-go-ecs-fargate/).
 
 ```text
 your IP ──► ALB :80 (public subnets) ──► task :8080 (private subnets, no public IP)
@@ -25,7 +25,7 @@ Roughly $0.10 per hour in us-east-1 while it is up: NAT gateway, ALB, three publ
 
 ## Use
 
-Requires the Pulumi CLI and working AWS credentials. State and the secrets passphrase are kept in this folder and are gitignored, so no Pulumi Cloud account is needed.
+Requires the Pulumi CLI and AWS credentials. State and the secrets passphrase are kept in this folder and are gitignored, so no Pulumi Cloud account is needed.
 
 ```bash
 make local     # run the image locally under the task's restrictions; no AWS needed
@@ -38,6 +38,19 @@ make leftovers # list anything still tagged project=k8s-go-fargate
 ```
 
 `make local` covers what Docker can: the non-root user, read-only root filesystem, dropped capabilities, the token check, and the `curl` health check inside the image. The VPC, ALB, IAM, and SSM wiring only shows up in `preview` and `up`. LocalStack's free tier does not emulate ECS or ELBv2.
+
+### Credentials
+
+Use short-lived credentials from IAM Identity Center rather than access keys, and never the root user's. The stack creates IAM roles, so the permission set needs IAM write access: `AdministratorAccess` in a sandbox account works, `PowerUserAccess` does not.
+
+```bash
+aws configure sso                      # once: start URL, region, account, role, profile name
+aws sso login --profile <profile>      # when the session expires
+export AWS_PROFILE=<profile>
+aws sts get-caller-identity            # Arn should be assumed-role/AWSReservedSSO_...
+```
+
+The Makefile does not set a profile; Pulumi and the AWS CLI both read `AWS_PROFILE`.
 
 ### Image tag
 
