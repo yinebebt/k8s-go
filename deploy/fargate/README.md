@@ -1,6 +1,6 @@
 # k8s-go on Fargate
 
-One ECS Fargate service for `ghcr.io/yinebebt/k8s-go:v0.2`, defined with Pulumi in Go. Walk-through and first run: [A Go Service on ECS Fargate with Pulumi](https://yinebebt.com/post/pulumi-go-ecs-fargate/).
+One ECS Fargate service for `ghcr.io/yinebebt/k8s-go:v0.2`, defined with Pulumi in Go.
 
 ```text
 your IP ──► ALB :80 (public subnets) ──► task :8080 (private subnets, no public IP)
